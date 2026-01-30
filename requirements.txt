@@ -1,0 +1,9 @@
+httpx
+beautifulsoup4
+lxml
+
+sqlalchemy[asyncio]
+asyncpg
+python-dotenv
+apscheduler
+pydantic
