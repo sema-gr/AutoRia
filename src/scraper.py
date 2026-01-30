@@ -30,8 +30,7 @@ async def fetch_details(client, auto_id: int):
             
             if resp.status_code == 429:
                 print(f"429 Too Many Requests. Спимо 10 сек (ID: {auto_id})")
-                await asyncio.sleep(10)
-                return await fetch_details(client, auto_id)
+                
 
             resp.raise_for_status()
             data = resp.json()
@@ -39,6 +38,8 @@ async def fetch_details(client, auto_id: int):
             auto_info = data.get("autoData", {})
             photo_info = data.get("photoData", {})
             user_phone = data.get("userPhoneData", {})
+            phone_str = "0" + "".join(filter(str.isdigit, user_phone.get("phone", "0")))
+            phone_int = int(phone_str) if phone_str else 0
 
             return {
                 "url": f"https://auto.ria.com{data.get('linkToView')}",
@@ -46,7 +47,7 @@ async def fetch_details(client, auto_id: int):
                 "price_usd": int(data.get("USD", 0)),
                 "odometer": int(auto_info.get("raceInt", 0)) * 1000,
                 "username": str(data.get("userId", "Продавець")),
-                "phone_number": "".join(filter(str.isdigit, user_phone.get("phone", "0"))),
+                "phone_number": phone_int,
                 "image_url": photo_info.get("seoLinkM", ""),
                 "images_count": int(photo_info.get("count", 0)),
                 "car_number": data.get("plateNumber", ""),
@@ -108,7 +109,7 @@ async def start_scraping():
                 
                 page += 1 
 
-                if page > 1: break
+                # if page > 1: break
 
             except Exception as e:
                 print(f"Критична помилка на сторінці {page}: {e}")
